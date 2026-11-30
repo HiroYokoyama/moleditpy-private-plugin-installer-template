@@ -1,0 +1,46 @@
+title: "Private Plugin Installer Template"
+description: "Template for a private MoleditPy plugin registry — in-house, in-lab, or enterprise — using the official Plugin Installer (MIT)."
+baseurl: "/moleditpy-private-plugin-installer-template"
+url: "https://hiroyokoyama.github.io"
+main_site_url: "https://hiroyokoyama.github.io/python_molecular_editor"
+repository: "HiroYokoyama/moleditpy-private-plugin-installer-template"
+
+markdown: kramdown
+kramdown:
+  input: GFM
+  syntax_highlighter: rouge
+
+plugins:
+  - jekyll-optional-front-matter
+  - jekyll-readme-index
+  - jekyll-relative-links
+
+readme_index:
+  enabled: true
+  remove_originals: false
+  with_frontmatter: true
+
+defaults:
+  - scope:
+      path: ""
+      type: pages
+    values:
+      layout: page
+
+exclude:
+  - scripts
+  - __pycache__
+  - .pytest_cache
+  - .ruff_cache
+  - AGENTS.md
+  - CLAUDE.md
+  - CHANGELOG.md
+  - explorer
+  - "*.py"
+  - "*.toml"
+  - "*.ini"
+  - "*.cfg"
+  - "*.zip"
+  - "*.whl"
+  - "*.egg-info"
+  - "*.json"

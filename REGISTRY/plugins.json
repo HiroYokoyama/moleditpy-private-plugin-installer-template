@@ -1,0 +1,56 @@
+[
+  {
+    "author": "",
+    "authorUrl": "",
+    "dependencies": [
+      "PySide6-Essentials"
+    ],
+    "description": "Checks for updates, installs new plugins, and allows manual reinstallation. This private edition reads this registry (the REMOTE_JSON_URL constant in plugin_installer_private.py).",
+    "downloadUrl": "../plugin_installer_private.py",
+    "firstAppeared": "2026-11-28",
+    "id": "plugin_installer_private",
+    "lastUpdated": "2026-11-28",
+    "license": "MIT",
+    "name": "Plugin Installer (Your Group)",
+    "sha256": "0defc0e7ae7cf327f530b56a4d0bf3dbe523d292f9c18f400d1b9b071ccaf471",
+    "supported_moleditpy_version": ">=5.0.0, <6.0.0",
+    "supported_os": [
+      "Windows",
+      "macOS",
+      "Linux",
+      "WSL"
+    ],
+    "supported_python_version": ">=3.9, <3.15",
+    "tags": [
+      "Utility"
+    ],
+    "version": "0.0.0",
+    "visible": true
+  },
+  {
+    "author": "Your Organisation",
+    "authorUrl": "https://example.com",
+    "dependencies": [],
+    "description": "Replace this entry with your organisation's plugin. The id must equal the plugin file name without .py (for a package, the folder name), lowercase snake_case.",
+    "downloadUrl": "../plugins/example_plugin.py",
+    "firstAppeared": "2026-01-01",
+    "id": "example_plugin",
+    "lastUpdated": "2026-01-01",
+    "license": "Proprietary",
+    "name": "Example Plugin",
+    "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+    "supported_moleditpy_version": ">=5.0.0, <6.0.0",
+    "supported_os": [
+      "Windows",
+      "macOS",
+      "Linux",
+      "WSL"
+    ],
+    "supported_python_version": ">=3.9, <3.15",
+    "tags": [
+      "Utility"
+    ],
+    "version": "1.0.0",
+    "visible": true
+  }
+]

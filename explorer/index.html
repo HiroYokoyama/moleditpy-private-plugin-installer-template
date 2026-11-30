@@ -1,0 +1,1277 @@
+<!DOCTYPE html>
+<html lang="ja">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MoleditPy Plugin Explorer (Private)</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="icon" href="https://hiroyokoyama.github.io/python_molecular_editor/icon_images/favicon.ico">
+    <style>
+        :root {
+            --bg-color: #f5f5f5;
+            --card-bg: #ffffff;
+            --card-border: #e0e0e0;
+            --text-main: #111111;
+            --text-sub: #4d4d4d;
+            --text-muted: #8a8a8a;
+            --primary: #111111;
+            --primary-hover: #333333;
+            --secondary: #f0f0f0;
+            --secondary-hover: #e0e0e0;
+            --border-radius: 12px;
+            --font-family: 'Inter', system-ui, -apple-system, sans-serif;
+
+            /* Component variables */
+            --header-bg: #ffffff;
+            --header-border: #e0e0e0;
+            --input-bg: #ffffff;
+            --input-border: #c8c8c8;
+            --clear-btn-bg: rgba(0, 0, 0, 0.05);
+            --filter-active-bg: #111111;
+            --tag-bg: #f0f0f0;
+            --tag-border: #e0e0e0;
+            --btn-sec-border: #c8c8c8;
+            --footer-bg: #f0f0f0;
+            --footer-border: #e0e0e0;
+            --sha-bg: #ffffff;
+            --sha-border: #e0e0e0;
+            --banner-bg: #f0f0f0;
+            --banner-border: #d0d0d0;
+            --banner-text: #111111;
+        }
+
+        body.dark {
+            --bg-color: #000000;
+            --card-bg: #111111;
+            --card-border: #333333;
+            --text-main: #fafafa;
+            --text-sub: #b0b0b0;
+            --text-muted: #808080;
+            --primary: #f5f5f5;
+            --primary-hover: #d9d9d9;
+            --secondary: #262626;
+            --secondary-hover: #333333;
+
+            /* Component variables override */
+            --header-bg: #0a0a0a;
+            --header-border: #333333;
+            --input-bg: #111111;
+            --input-border: #404040;
+            --clear-btn-bg: rgba(255, 255, 255, 0.08);
+            --filter-active-bg: #f5f5f5;
+            --tag-bg: #1a1a1a;
+            --tag-border: #333333;
+            --btn-sec-border: #525252;
+            --footer-bg: #0a0a0a;
+            --footer-border: #333333;
+            --sha-bg: #000000;
+            --sha-border: #262626;
+            --banner-bg: #1a1a1a;
+            --banner-border: #333333;
+            --banner-text: var(--text-sub);
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: var(--font-family);
+            color: var(--text-main);
+            background-color: var(--bg-color);
+            margin: 0;
+            padding: 0;
+            line-height: 1.6;
+            -webkit-font-smoothing: antialiased;
+            min-height: 100vh;
+        }
+
+        header {
+            background: var(--header-bg);
+            border-bottom: 1px solid var(--header-border);
+            color: var(--text-main);
+            padding: 4rem 1rem 2rem;
+            text-align: center;
+            position: relative;
+        }
+
+        header h1 {
+            margin: 0;
+            font-size: 2.5rem;
+            font-weight: 700;
+        }
+
+        header p {
+            margin-top: 0.5rem;
+            font-size: 1.1rem;
+            color: var(--text-sub);
+            font-weight: 500;
+        }
+
+        .controls {
+            max-width: 800px;
+            margin: -24px auto 30px;
+            padding: 0 20px;
+            position: relative;
+            z-index: 2;
+        }
+
+        .search-box {
+            width: 100%;
+            padding: 14px 20px;
+            font-size: 1rem;
+            background: var(--input-bg);
+            color: var(--text-main);
+            border: 1px solid var(--input-border);
+            border-radius: 30px;
+            outline: none;
+            font-family: var(--font-family);
+        }
+
+        .search-box::placeholder {
+            color: var(--text-muted);
+        }
+
+        .search-box:focus {
+            border-color: var(--primary);
+            background: var(--input-bg);
+        }
+
+        .search-clear-btn {
+            position: absolute;
+            right: 36px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: var(--clear-btn-bg);
+            border: none;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            color: var(--text-sub);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 5px;
+            opacity: 0;
+            pointer-events: none;
+            z-index: 10;
+        }
+
+        .search-clear-btn.visible {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .search-clear-btn:hover {
+            background: var(--clear-btn-bg);
+            opacity: 0.8;
+        }
+
+        .filter-container {
+            text-align: center;
+            margin-bottom: 0.75rem;
+            padding: 8px;
+            background: var(--bg-color);
+            width: fit-content;
+            margin-left: auto;
+            margin-right: auto;
+            border-radius: 30px;
+        }
+
+        .result-count {
+            text-align: center;
+            margin-bottom: 1.75rem;
+            color: var(--text-muted);
+            font-size: 0.85rem;
+        }
+
+        .filter-btn {
+            background: var(--input-bg);
+            border: 1px solid var(--input-border);
+            padding: 6px 16px;
+            border-radius: 20px;
+            cursor: pointer;
+            color: var(--text-sub);
+            margin: 4px;
+            font-family: var(--font-family);
+            font-weight: 500;
+            font-size: 0.9rem;
+        }
+
+        .filter-btn:hover {
+            color: var(--text-main);
+            border-color: var(--text-sub);
+        }
+
+        .filter-btn.active-all {
+            background: var(--primary);
+            color: #ffffff;
+            border-color: var(--primary);
+        }
+
+        .filter-btn.active {
+            background: var(--filter-active-bg);
+            color: #ffffff;
+            border-color: var(--filter-active-bg);
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px 80px;
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 24px;
+        }
+
+        .plugin-card {
+            background: var(--card-bg);
+            border-radius: var(--border-radius);
+            padding: 24px;
+            display: flex;
+            flex-direction: column;
+            border: 1px solid var(--card-border);
+            width: 100%;
+            margin: 0 auto;
+            position: relative;
+        }
+
+        .plugin-card:hover {
+            border-color: var(--text-muted);
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+            min-height: 40px;
+        }
+
+        .plugin-version {
+            background: rgba(0, 0, 0, 0.06);
+            color: var(--primary);
+            font-size: 0.8rem;
+            font-weight: 600;
+            padding: 2px 8px;
+            border-radius: 4px;
+            display: inline-block;
+        }
+
+        .plugin-title {
+            font-size: 1.3rem;
+            font-weight: 700;
+            margin: 0 0 8px 0;
+            color: var(--text-main);
+            letter-spacing: -0.01em;
+        }
+
+        .plugin-author {
+            font-size: 0.9rem;
+            color: var(--text-sub);
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .plugin-author a {
+            color: var(--text-sub);
+            text-decoration: underline;
+        }
+
+        .plugin-author a:hover {
+            color: var(--primary);
+        }
+
+        .plugin-desc {
+            color: var(--text-sub);
+            font-size: 0.95rem;
+            margin-bottom: 18px;
+            flex-grow: 1;
+            line-height: 1.55;
+        }
+
+        /* Metadata panel */
+        .plugin-meta {
+            border-top: 1px solid var(--card-border);
+            padding-top: 14px;
+            margin-bottom: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 7px;
+        }
+
+        .meta-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 0.8rem;
+            line-height: 1.4;
+        }
+
+        .meta-label {
+            flex-shrink: 0;
+            min-width: 104px;
+            color: var(--text-muted);
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .meta-label svg {
+            width: 13px;
+            height: 13px;
+            flex-shrink: 0;
+        }
+
+        .meta-value {
+            color: var(--text-sub);
+            word-break: break-word;
+        }
+
+        .meta-value.mono {
+            font-family: monospace;
+        }
+
+        .meta-sha {
+            display: inline-flex;
+            align-items: center;
+        }
+
+        /* Dependencies */
+        .plugin-deps {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 6px;
+            margin-bottom: 18px;
+        }
+
+        .plugin-deps .deps-label {
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            margin-right: 2px;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .plugin-deps .deps-label svg {
+            width: 13px;
+            height: 13px;
+        }
+
+        .dep-chip {
+            background: var(--tag-bg);
+            border: 1px solid var(--tag-border);
+            color: var(--text-sub);
+            padding: 2px 9px;
+            border-radius: 6px;
+            font-size: 0.75rem;
+            font-family: monospace;
+        }
+
+        .dep-chip.optional {
+            border-style: dashed;
+        }
+
+        .tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-bottom: 20px;
+        }
+
+        .tag {
+            display: inline-block;
+            background: var(--tag-bg);
+            color: var(--text-sub);
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            font-weight: 500;
+            border: 1px solid var(--tag-border);
+        }
+
+        .new-badge {
+            background: #111111;
+            color: white;
+            font-size: 0.7rem;
+            padding: 2px 6px;
+            border-radius: 4px;
+            margin-left: 8px;
+            vertical-align: middle;
+            font-weight: 600;
+        }
+
+        .controls-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            max-width: 800px;
+            margin: 20px auto 0px;
+            padding: 0 20px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .sort-select {
+            padding: 8px 12px;
+            border-radius: 8px;
+            border: 1px solid var(--input-border);
+            background: var(--input-bg);
+            color: var(--text-main);
+            font-size: 0.9rem;
+            cursor: pointer;
+            outline: none;
+            font-family: var(--font-family);
+            font-weight: 500;
+        }
+
+        .sort-select:focus {
+            border-color: var(--primary);
+        }
+
+        .theme-toggle-btn {
+            background: var(--secondary);
+            border: 1px solid var(--input-border);
+            color: var(--text-main);
+            padding: 8px;
+            border-radius: 8px;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            outline: none;
+        }
+
+        .theme-toggle-btn:hover {
+            background: var(--secondary-hover);
+        }
+
+        /* The button shows the current mode: auto (follows the system), light or dark. */
+        .theme-toggle-btn svg {
+            display: none;
+        }
+
+        .theme-toggle-btn[data-mode="auto"] .auto-icon,
+        .theme-toggle-btn[data-mode="light"] .sun-icon,
+        .theme-toggle-btn[data-mode="dark"] .moon-icon {
+            display: block;
+        }
+
+        .actions {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        .btn {
+            padding: 10px;
+            border-radius: 8px;
+            text-align: center;
+            text-decoration: none;
+            font-weight: 600;
+            cursor: pointer;
+            border: none;
+            font-size: 0.9rem;
+            width: 100%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            font-family: var(--font-family);
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: #ffffff;
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-hover);
+        }
+
+        .btn-secondary {
+            background: var(--secondary);
+            color: var(--text-main);
+            border: 1px solid var(--btn-sec-border);
+        }
+
+        .btn-secondary:hover {
+            background: var(--secondary-hover);
+        }
+
+        footer {
+            text-align: center;
+            padding: 3rem 1.5rem;
+            background: var(--footer-bg);
+            color: var(--text-sub);
+            margin-top: 60px;
+            border-top: 1px solid var(--footer-border);
+        }
+
+        footer p {
+            margin: 8px 0;
+            overflow-wrap: break-word;
+            font-size: 0.9rem;
+        }
+
+        footer a {
+            color: var(--primary);
+            text-decoration: none;
+            font-weight: 500;
+        }
+
+        footer .explorer-version {
+            display: inline-block;
+            margin-top: 20px;
+            padding: 4px 12px;
+            border: 1px solid var(--footer-border);
+            border-radius: 999px;
+            font-family: monospace;
+            font-size: 0.75rem;
+            letter-spacing: 0.02em;
+            color: var(--text-muted);
+        }
+
+        footer a:hover {
+            text-decoration: underline;
+        }
+
+        .github-link {
+            color: var(--text-sub);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            background: var(--input-bg);
+            padding: 6px 12px;
+            border-radius: 6px;
+            text-decoration: none;
+            font-size: 0.85rem;
+            font-weight: 500;
+            border: 1px solid var(--input-border);
+        }
+
+        .github-link:hover {
+            color: var(--text-main);
+            background: var(--secondary);
+        }
+
+        .github-link svg {
+            width: 16px;
+            height: 16px;
+            fill: currentColor;
+        }
+
+        .header-dl-btn {
+            background: var(--input-bg);
+            color: var(--text-main);
+            text-decoration: none;
+            padding: 8px 16px;
+            border-radius: 6px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            display: inline-flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 6px;
+            border: 1px solid var(--input-border);
+        }
+
+        .header-dl-btn:hover {
+            background: var(--secondary);
+        }
+
+        .header-installer-container {
+            position: absolute;
+            top: 24px;
+            right: 24px;
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+        }
+
+        .header-sha-display {
+            color: var(--text-sub);
+            font-size: 0.75rem;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            background: var(--sha-bg);
+            padding: 4px 8px;
+            border-radius: 4px;
+            margin-top: 6px;
+            border: 1px solid var(--sha-border);
+        }
+
+        .header-sha-display span {
+            font-family: monospace;
+        }
+
+        .security-banner {
+            max-width: 700px;
+            margin: 20px auto 10px;
+            background: var(--banner-bg);
+            color: var(--banner-text);
+            padding: 12px 16px;
+            border-radius: 8px;
+            border: 1px solid var(--banner-border);
+            font-size: 0.85rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            text-align: left;
+        }
+
+        .security-banner svg {
+            flex-shrink: 0;
+            color: var(--primary);
+        }
+
+        .copy-sha-btn {
+            background: none;
+            border: none;
+            padding: 2px;
+            margin-left: 4px;
+            cursor: pointer;
+            color: var(--text-sub);
+            border-radius: 4px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            vertical-align: middle;
+        }
+
+        .copy-sha-btn:hover {
+            color: var(--text-main);
+        }
+
+        .copy-sha-btn svg {
+            width: 12px;
+            height: 12px;
+        }
+
+        /* Mobile Responsiveness */
+        @media (max-width: 600px) {
+            header {
+                padding: 2rem 1rem 1.5rem;
+            }
+
+            .header-installer-container {
+                position: static;
+                align-items: center;
+                margin-top: 16px;
+                margin-bottom: 16px;
+            }
+
+            .controls-header {
+                margin-top: 10px;
+            }
+
+            .container {
+                grid-template-columns: 1fr;
+                padding: 0 16px 40px;
+                gap: 16px;
+            }
+
+            .controls {
+                margin-bottom: 20px;
+            }
+
+            .filter-container {
+                width: auto;
+                margin-left: 16px;
+                margin-right: 16px;
+                border-radius: 12px;
+                display: flex;
+                flex-wrap: wrap;
+                justify-content: center;
+                gap: 6px;
+            }
+
+            .filter-btn {
+                margin: 0;
+                font-size: 0.85rem;
+                padding: 4px 10px;
+            }
+
+            .plugin-card {
+                padding: 16px;
+            }
+
+            .actions {
+                grid-template-columns: 1fr;
+            }
+        }
+            body.dark .btn-primary,
+        body.dark .filter-btn.active-all,
+        body.dark .filter-btn.active {
+            color: #000000;
+        }
+    </style>
+</head>
+
+<body>
+
+    <header>
+        <h1>MoleditPy Plugins (Private)</h1>
+        <p>Add the tools you need, when you need them</p>
+        <div class="security-banner">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+            </svg>
+            <span>
+                <strong>Security Tip:</strong> To ensure your safety, we recommend checking the <strong>SHA256
+                    hash</strong> for manual downloads,
+                or using the <strong>Plugin Installer</strong> plugin for automated, verified installations.
+            </span>
+        </div>
+        <div class="header-installer-container">
+            <!-- TEMPLATE: this button downloads the installer at the root of this repository. -->
+            <a href="../plugin_installer_private.py" class="header-dl-btn" download>
+                <div style="display: flex; align-items: center; gap: 8px;">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                        stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                        <polyline points="7 10 12 15 17 10"></polyline>
+                        <line x1="12" y1="15" x2="12" y2="3"></line>
+                    </svg>
+                    <span>Plugin Installer (Your Group)</span>
+                </div>
+                <div id="headerShaDisplay" class="header-sha-display" style="display: none;">
+                    <!-- Dynamically populated -->
+                </div>
+            </a>
+        </div>
+        <div class="controls-header">
+            <span style="font-weight: bold; color: var(--text-main);">Search & Filter</span>
+            <div style="display: flex; align-items: center; gap: 8px;">
+                <button id="themeToggle" class="theme-toggle-btn" data-mode="auto" aria-label="Theme: Auto" title="Theme: Auto">
+                    <svg class="auto-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="9"></circle>
+                        <path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"></path>
+                    </svg>
+                    <svg class="sun-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="5"></circle>
+                        <line x1="12" y1="1" x2="12" y2="3"></line>
+                        <line x1="12" y1="21" x2="12" y2="23"></line>
+                        <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+                        <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+                        <line x1="1" y1="12" x2="3" y2="12"></line>
+                        <line x1="21" y1="12" x2="23" y2="12"></line>
+                        <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+                        <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+                    </svg>
+                    <svg class="moon-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+                    </svg>
+                </button>
+                <select id="sortSelect" class="sort-select">
+                    <option value="name">Name (A-Z)</option>
+                    <option value="newest">Newest First</option>
+                </select>
+            </div>
+        </div>
+    </header>
+
+    <div class="controls">
+        <input type="text" id="searchInput" class="search-box"
+            placeholder="Search plugins or authors (e.g., 'optimization', 'author:HiroYokoyama', 'name:ORCA')..." style="padding-right: 50px;">
+        <button id="clearSearch" class="search-clear-btn" aria-label="Clear search">
+            <svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="3" stroke-linecap="round"
+                stroke-linejoin="round">
+                <line x1="18" y1="6" x2="6" y2="18"></line>
+                <line x1="6" y1="6" x2="18" y2="18"></line>
+            </svg>
+        </button>
+    </div>
+
+    <div class="filter-container" id="filterContainer">
+        <button class="filter-btn active" data-filter="all">ALL</button>
+    </div>
+
+    <p class="result-count" id="resultCount"></p>
+
+    <div class="container" id="pluginGrid">
+        <p style="text-align: center; width: 100%; color: #808080;">Loading plugins...</p>
+    </div>
+
+    <footer>
+        <!-- TEMPLATE: replace this link with your fork's own repository. -->
+        <p>Plugin Registry (Private): <br> <a href="https://github.com/HiroYokoyama/moleditpy-private-plugin-installer-template"
+                target="_blank">https://github.com/HiroYokoyama/moleditpy-private-plugin-installer-template</a></p>
+        <p>MoleditPy Application: <br> <a href="https://hiroyokoyama.github.io/python_molecular_editor/"
+                target="_blank">https://hiroyokoyama.github.io/python_molecular_editor/</a></p>
+        <p class="explorer-version" id="explorerVersion"></p>
+    </footer>
+
+    <script src="license.js"></script>
+    <script>
+        // Bump on every change to this page.
+        const EXPLORER_VERSION = "2026.11.30";
+
+        let allPlugins = [];
+
+        // 1. Fetch Data
+        async function loadPlugins() {
+            try {
+                const response = await fetch('../REGISTRY/plugins.json');
+                if (!response.ok) throw new Error('Failed to load plugin list');
+                allPlugins = await response.json();
+
+                // Filter out hidden plugins
+                allPlugins = allPlugins.filter(p => p.visible !== false);
+
+                // Sort alphabetically by name (Default)
+                sortPlugins('name');
+
+                generateFilterButtons();
+                renderPlugins(allPlugins);
+                updateHeaderSha();
+            } catch (error) {
+                document.getElementById('pluginGrid').innerHTML =
+                    `<p style="text-align:center; color:red;">Error loading plugins: ${error.message}</p>`;
+            }
+        }
+
+        // 2. Render Cards
+        function renderPlugins(plugins) {
+            const grid = document.getElementById('pluginGrid');
+            grid.innerHTML = '';
+
+            const resultCount = document.getElementById('resultCount');
+            if (resultCount) {
+                resultCount.textContent = plugins.length === allPlugins.length
+                    ? `${allPlugins.length} plugins`
+                    : `Showing ${plugins.length} of ${allPlugins.length} plugins`;
+            }
+
+            if (plugins.length === 0) {
+                grid.innerHTML = '<p style="text-align:center; width:100%;">No plugins found matching your search.</p>';
+                return;
+            }
+
+            plugins.forEach(plugin => {
+                const card = document.createElement('div');
+                card.className = 'plugin-card';
+                // Ensure relative positioning for absolute child
+                card.style.position = 'relative';
+
+                const tagsHtml = plugin.tags.map(tag => `<span class="tag">#${tag}</span>`).join('');
+
+                // Badge Logic (14 days)
+                const isNew = checkIsNew(plugin.lastUpdated);
+                const badgeHtml = isNew ? `<span class="new-badge">NEW</span>` : '';
+
+                // GitHub Link HTML
+                const githubHtml = plugin.projectUrl ? `
+                    <a href="${plugin.projectUrl}" target="_blank" class="github-link" title="View on GitHub">
+                        <svg viewBox="0 0 24 24">
+                            <path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/>
+                        </svg>
+                        <span>GitHub</span>
+                    </a>
+                ` : '';
+
+                card.innerHTML = `
+                <div class="card-header">
+                    <div>
+                        <span class="plugin-version">v${plugin.version}</span>
+                        ${badgeHtml}
+                    </div>
+                    ${githubHtml}
+                </div>
+                <h3 class="plugin-title" style="padding-right: 30px;">${plugin.name}</h3>
+                <div class="plugin-author">
+                    <span style="display: flex; align-items: center; gap: 4px;">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                            <circle cx="12" cy="7" r="4"></circle>
+                        </svg>
+                        <a href="${plugin.authorUrl}" target="_blank">${plugin.author}</a>
+                    </span>
+                </div>
+                <p class="plugin-desc">${plugin.description}</p>
+                <div class="plugin-meta">
+                    ${renderLicenseMetadata(plugin.license)}
+                    <div class="meta-row">
+                        <span class="meta-label">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
+                            Updated
+                        </span>
+                        <span class="meta-value">${plugin.lastUpdated}${plugin.firstAppeared ? ` · since ${plugin.firstAppeared}` : ''}</span>
+                    </div>
+                    ${plugin.supported_moleditpy_version ? `
+                    <div class="meta-row">
+                        <span class="meta-label">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><g transform="rotate(-30 11.75 12)"><polygon points="9.75,12 7.75,15.46 3.75,15.46 1.75,12 3.75,8.54 7.75,8.54"></polygon><polygon points="21.75,12 19.75,15.46 15.75,15.46 13.75,12 15.75,8.54 19.75,8.54"></polygon><line x1="9.75" y1="12" x2="13.75" y2="12"></line></g></svg>
+                            MoleditPy
+                        </span>
+                        <span class="meta-value mono">${plugin.supported_moleditpy_version}</span>
+                    </div>` : ''}
+                    ${plugin.supported_python_version ? `
+                    <div class="meta-row">
+                        <span class="meta-label">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 9h-7a2 2 0 0 0 -2 2v3a2 2 0 0 0 2 2h3"></path><path d="M12 15h7a2 2 0 0 0 2 -2v-3a2 2 0 0 0 -2 -2h-3"></path><path d="M8 9v-4a2 2 0 0 1 2 -2h4a2 2 0 0 1 2 2v5a2 2 0 0 1 -2 2h-4a2 2 0 0 0 -2 2v5a2 2 0 0 0 2 2h4a2 2 0 0 0 2 -2v-4"></path><path d="M11 6l0 .01"></path><path d="M13 18l0 .01"></path></svg>
+                            Python
+                        </span>
+                        <span class="meta-value mono">${plugin.supported_python_version}</span>
+                    </div>` : ''}
+                    ${plugin.supported_os && plugin.supported_os.length > 0 ? `
+                    <div class="meta-row">
+                        <span class="meta-label">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="13" rx="2" ry="2"></rect><line x1="8" y1="21" x2="16" y2="21"></line><line x1="12" y1="17" x2="12" y2="21"></line></svg>
+                            Platforms
+                        </span>
+                        <span class="meta-value" title="WSL = Windows Subsystem for Linux">${plugin.supported_os.join(', ')}</span>
+                    </div>` : ''}
+                    ${plugin.sha256 ? `
+                    <div class="meta-row">
+                        <span class="meta-label">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+                            SHA256
+                        </span>
+                        <span class="meta-value mono meta-sha">
+                            <span title="${plugin.sha256}">${plugin.sha256.substring(0, 10)}…</span>
+                            <button class="copy-sha-btn" onclick="copyToClipboard(this, '${plugin.sha256}', event)" title="Copy full SHA256">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                                    <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                                </svg>
+                            </button>
+                        </span>
+                    </div>` : ''}
+                </div>
+                ${plugin.dependencies && plugin.dependencies.length > 0 ?
+                        `<div class="plugin-deps">
+                        <span class="deps-label">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path><polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline><line x1="12" y1="22.08" x2="12" y2="12"></line></svg>
+                            Requires
+                        </span>
+                        ${plugin.dependencies.map(d => `<span class="dep-chip">${d}</span>`).join('')}
+                     </div>` : ''}
+                ${plugin.optional_dependencies && plugin.optional_dependencies.length > 0 ?
+                        `<div class="plugin-deps">
+                        <span class="deps-label" title="Only needed for optional features; the plugin runs without them">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z" stroke-dasharray="3 3"></path><polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline><line x1="12" y1="22.08" x2="12" y2="12"></line></svg>
+                            Optional
+                        </span>
+                        ${plugin.optional_dependencies.map(d => `<span class="dep-chip optional">${d}</span>`).join('')}
+                     </div>` : ''}
+                <div class="tags">${tagsHtml}</div>
+                <div class="actions">
+                    <a href="${plugin.downloadUrl}" class="btn btn-primary" download style="display: inline-flex; align-items: center; justify-content: center; gap: 8px;">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                            <polyline points="7 10 12 15 17 10"></polyline>
+                            <line x1="12" y1="15" x2="12" y2="3"></line>
+                        </svg>
+                        Download
+                    </a>
+                    <button class="btn btn-secondary" onclick="copyLink(this, '${plugin.name.replace(/'/g, "\\'")}')" style="display: inline-flex; align-items: center; justify-content: center; gap: 8px;">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path>
+                            <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path>
+                        </svg>
+                        Copy Link
+                    </button>
+                </div>
+            `;
+                grid.appendChild(card);
+            });
+        }
+
+        // 3. Search & Filter Logic
+        const searchInput = document.getElementById('searchInput');
+        const clearBtn = document.getElementById('clearSearch');
+        const filterContainer = document.getElementById('filterContainer');
+        const sortSelect = document.getElementById('sortSelect');
+        let currentTag = 'all';
+
+        // Search Input Event
+        searchInput.addEventListener('input', (e) => {
+            filterPlugins(e.target.value, currentTag);
+            toggleClearBtn(e.target.value);
+        });
+
+        // Clear Button Event
+        clearBtn.addEventListener('click', () => {
+            searchInput.value = '';
+            filterPlugins('', currentTag);
+            toggleClearBtn('');
+            searchInput.focus();
+        });
+
+        function toggleClearBtn(value) {
+            if (value.length > 0) {
+                clearBtn.classList.add('visible');
+            } else {
+                clearBtn.classList.remove('visible');
+            }
+        }
+        sortSelect.addEventListener('change', (e) => {
+            sortPlugins(e.target.value);
+            filterPlugins(searchInput.value, currentTag);
+        });
+
+        // Field match for 'name:' / 'author:' queries and for ?n= exact links.
+        // A quoted value ("...") must match the whole field; an unquoted
+        // value matches as a substring. Both are case-insensitive.
+        function matchField(fieldValue, queryValue) {
+            const field = (fieldValue || '').toLowerCase();
+            const value = queryValue.trim().toLowerCase();
+            if (value.startsWith('"') && value.endsWith('"') && value.length >= 2) {
+                return field === value.slice(1, -1);
+            }
+            return field.includes(value);
+        }
+
+        function matchesKeyword(plugin, keyword) {
+            const trimmed = keyword.trim();
+            if (!trimmed) return true;
+
+            // Fielded query: the prefix consumes the rest of the query, so
+            // multi-word values work (e.g. name:ORCA Input Generator Pro).
+            const fielded = trimmed.match(/^(name|author):\s*(.*)$/i);
+            if (fielded) {
+                const fieldValue = fielded[1].toLowerCase() === 'name' ? plugin.name : plugin.author;
+                return matchField(fieldValue, fielded[2]);
+            }
+
+            const osText = Array.isArray(plugin.supported_os) ? plugin.supported_os.join(' ') : '';
+            const matchText = [plugin.name, plugin.author, plugin.description, plugin.tags.join(' '), osText]
+                .join(' ').toLowerCase();
+            return matchText.includes(trimmed.toLowerCase());
+        }
+
+        function filterPlugins(keyword, tag) {
+            const filtered = allPlugins.filter(plugin => {
+                const matchText = matchesKeyword(plugin, keyword);
+                const matchTag = tag === 'all' || plugin.tags.includes(tag);
+                return matchText && matchTag;
+            });
+
+            renderPlugins(filtered);
+        }
+
+        function generateFilterButtons() {
+            filterContainer.innerHTML = '';
+
+            // Add 'All' Button
+            const allBtn = document.createElement('button');
+            allBtn.className = 'filter-btn active-all';
+            allBtn.textContent = 'All';
+            allBtn.onclick = () => {
+                document.querySelectorAll('.filter-btn').forEach(b => {
+                    b.classList.remove('active');
+                    b.classList.remove('active-all');
+                });
+                allBtn.classList.add('active-all');
+                currentTag = 'all';
+                filterPlugins(searchInput.value, currentTag);
+            };
+            filterContainer.appendChild(allBtn);
+
+            // Collect unique tags
+            const tags = new Set();
+            allPlugins.forEach(p => p.tags.forEach(t => tags.add(t)));
+
+            // Sort tags
+            const sortedTags = Array.from(tags).sort();
+
+            sortedTags.forEach(tag => {
+                const btn = document.createElement('button');
+                btn.className = 'filter-btn';
+                btn.textContent = tag;
+                btn.onclick = () => {
+                    document.querySelectorAll('.filter-btn').forEach(b => {
+                        b.classList.remove('active');
+                        b.classList.remove('active-all');
+                    });
+                    btn.classList.add('active');
+                    currentTag = tag;
+                    filterPlugins(searchInput.value, currentTag);
+                };
+                filterContainer.appendChild(btn);
+            });
+        }
+
+        // Utility: Copy Link with Params
+        function copyLink(btnElement, pluginName) {
+            const url = new URL(window.location.href);
+            url.searchParams.delete('q');
+            url.searchParams.delete('tag');
+            url.searchParams.set('n', pluginName);
+            const linkToCopy = url.href;
+
+            navigator.clipboard.writeText(linkToCopy).then(() => {
+                // Visual feedback
+                const originalText = btnElement.innerHTML;
+                btnElement.innerHTML = "✓ Copied!";
+
+                // Optional: Change style temporarily
+                btnElement.style.backgroundColor = '#555555'; // Success (monochrome)
+                btnElement.style.color = 'white';
+
+                setTimeout(() => {
+                    btnElement.innerHTML = originalText;
+                    btnElement.style.backgroundColor = '';
+                    btnElement.style.color = '';
+                }, 2000);
+
+                console.log('Link copied:', linkToCopy);
+            });
+        }
+
+        // Utility: Copy text to clipboard
+        function copyToClipboard(btnElement, text, event) {
+            if (event) {
+                event.preventDefault();
+                event.stopPropagation();
+            }
+            navigator.clipboard.writeText(text).then(() => {
+                const originalContent = btnElement.innerHTML;
+                btnElement.innerHTML = `
+                    <svg viewBox="0 0 24 24" fill="none" stroke="#555555" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                        <polyline points="20 6 9 17 4 12"></polyline>
+                    </svg>
+                `;
+                setTimeout(() => {
+                    btnElement.innerHTML = originalContent;
+                }, 2000);
+            });
+        }
+
+        // Utility: Check if New (within 14 days)
+        function checkIsNew(dateString) {
+            const date = new Date(dateString);
+            const now = new Date(); // Use current client time
+            const diffTime = Math.abs(now - date);
+            const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+            return diffDays <= 14;
+        }
+
+        // Utility: Sort
+        function sortPlugins(criteria) {
+            if (criteria === 'name') {
+                allPlugins.sort((a, b) => a.name.localeCompare(b.name));
+            } else if (criteria === 'newest') {
+                allPlugins.sort((a, b) => new Date(b.lastUpdated) - new Date(a.lastUpdated));
+            }
+        }
+
+        // Update Header SHA
+        function updateHeaderSha() {
+            const installer = allPlugins.find(p => p.id === 'plugin_installer_private');
+            const container = document.getElementById('headerShaDisplay');
+            if (installer && installer.sha256 && container) {
+                container.style.display = 'flex';
+                container.innerHTML = `
+                    <span title="${installer.sha256}">SHA256: ${installer.sha256.substring(0, 8)}...</span>
+                    <button class="copy-sha-btn" onclick="copyToClipboard(this, '${installer.sha256}', event)" title="Copy full SHA256">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                        </svg>
+                    </button>
+                `;
+            }
+        }
+
+        // Theme: Auto (follows the system, live) -> Light -> Dark -> Auto
+        const themeToggle = document.getElementById('themeToggle');
+        const THEME_MODES = ['auto', 'light', 'dark'];
+        const THEME_LABELS = { auto: 'Auto (follows system)', light: 'Light', dark: 'Dark' };
+        const systemDark = window.matchMedia('(prefers-color-scheme: dark)');
+
+        function loadThemeMode() {
+            try {
+                const saved = localStorage.getItem('theme');
+                return THEME_MODES.includes(saved) ? saved : 'auto';
+            } catch (e) {
+                return 'auto';
+            }
+        }
+
+        let themeMode = loadThemeMode();
+
+        function applyTheme() {
+            const dark = themeMode === 'dark' || (themeMode === 'auto' && systemDark.matches);
+            document.body.classList.toggle('dark', dark);
+            themeToggle.dataset.mode = themeMode;
+            const label = `Theme: ${THEME_LABELS[themeMode]}`;
+            themeToggle.title = label;
+            themeToggle.setAttribute('aria-label', label);
+        }
+
+        applyTheme();
+        systemDark.addEventListener('change', () => {
+            if (themeMode === 'auto') applyTheme();
+        });
+
+        themeToggle.addEventListener('click', () => {
+            themeMode = THEME_MODES[(THEME_MODES.indexOf(themeMode) + 1) % THEME_MODES.length];
+            try {
+                localStorage.setItem('theme', themeMode);
+            } catch (e) {
+                // Private windows can refuse storage; the choice still applies for this visit.
+            }
+            applyTheme();
+        });
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', async () => {
+            document.getElementById('explorerVersion').textContent = `Plugin Explorer v${EXPLORER_VERSION}`;
+
+            await loadPlugins();
+
+            // Apply search param if present
+            const urlParams = new URLSearchParams(window.location.search);
+
+            // ?n=<name> links to exactly one plugin by its full name
+            // (used by Copy Link and by links from the landing page / READMEs).
+            // It takes precedence over ?q= and ?tag=.
+            const exactName = urlParams.get('n');
+            if (exactName) {
+                // Show the exact query in the search box, so what the box
+                // says is exactly what is matched: re-filtering from the
+                // sort order or a tag button keeps the exact match, and
+                // the visitor can edit or clear it like any other search.
+                searchInput.value = `name:"${exactName}"`;
+                filterPlugins(searchInput.value, 'all');
+                toggleClearBtn(searchInput.value);
+                return;
+            }
+
+            const query = urlParams.get('q');
+            if (query) {
+                searchInput.value = query;
+                filterPlugins(query, 'all');
+                toggleClearBtn(query);
+            }
+
+            // ?tag=DFT preselects that category filter (used by the landing page).
+            const tagParam = urlParams.get('tag');
+            if (tagParam) {
+                const tagBtn = Array.from(document.querySelectorAll('.filter-btn'))
+                    .find(b => b.textContent === tagParam);
+                if (tagBtn) tagBtn.click();
+            }
+        });
+    </script>
+
+</body>
+
+
+
+</html>
