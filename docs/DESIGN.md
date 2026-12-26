@@ -85,7 +85,7 @@ listed in the file header.
 ## Explorer page
 
 `explorer/` is the official Plugin Explorer copied into the template
-(2026.11.28, including author search and exact `?n=` links), with the
+(2026.11.30, including author search and exact `?n=` links), with the
 title, the header installer-download link (`../plugin_installer_private.py`
 at this repository's root), the footer registry link and a monochrome
 theme adjusted for a private registry. It fetches

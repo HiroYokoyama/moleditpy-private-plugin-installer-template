@@ -30,7 +30,7 @@ Step-by-step setup and use: [docs/USAGE.md](docs/USAGE.md).
 ## Plugin Explorer (for forks)
 
 The `explorer/` folder is a copy of the official Plugin Explorer
-(2026.11.28, monochrome theme), retitled "(Private)" and pointed at
+(2026.11.30, monochrome theme), retitled "(Private)" and pointed at
 this repository's installer and registry. A fork that wants a web
 catalogue can host it next to its `REGISTRY/plugins.json` — it reads
 that file directly, and its header shows the SHA256 of the installer
